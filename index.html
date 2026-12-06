@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galax-Pizzan - UFO & Ultimate Edition</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #050510;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Rymdbakgrund & Stjärnor */
+        .space-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(ellipse at 20% 30%, rgba(108, 92, 231, 0.25) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 70%, rgba(255, 71, 87, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, #0d0d26 0%, #03030a 100%);
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle infinite alternate ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+
+        header {
+            background: rgba(12, 12, 28, 0.9);
+            backdrop-filter: blur(12px);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #ff4757;
+            box-shadow: 0 4px 25px rgba(255, 71, 87, 0.25);
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            background: linear-gradient(45deg, #ff4757, #ffa502);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 15px;
+            font-size: 1.05rem;
+            font-weight: bold;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 10px 18px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            min-width: 140px;
+            text-align: center;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            padding: 25px;
+            gap: 25px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Vänster/Mitten: Klick-yta */
+        .clicker-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Fever / Frenzy Bar */
+        .frenzy-wrapper {
+            width: 300px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .frenzy-label {
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #ffa502;
+            letter-spacing: 0.5px;
+        }
+
+        .frenzy-bar-bg {
+            width: 100%;
+            height: 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .frenzy-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ffa502, #ff4757);
+            transition: width 0.15s ease;
+        }
+
+        .frenzy-active .frenzy-bar-fill {
+            background: linear-gradient(90deg, #00f2fe, #4facfe, #00f2fe);
+            box-shadow: 0 0 15px #00f2fe;
+        }
+
+        .pizza-container {
+            position: relative;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.08s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            padding: 15px;
+        }
+
+        .pizza-container:hover {
+            transform: scale(1.03);
+        }
+
+        .pizza-container:active {
+            transform: scale(0.92);
+        }
+
+        /* Bas-design för pizzan med SVG-grafik */
+        .pizza {
+            width: 290px;
+            height: 290px;
+            border-radius: 50%;
+            position: relative;
+            transition: all 0.4s ease;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pizza svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* SKIN 1: Klassisk Pepperoni */
+        .pizza.skin-default {
+            border: 12px solid #d35400;
+            box-shadow: 0 0 45px rgba(255, 168, 1, 0.45);
+        }
+
+        /* SKIN 2: Guld-pizza */
+        .pizza.skin-gold {
+            border: 12px solid #ffd700;
+            box-shadow: 0 0 70px rgba(255, 215, 0, 0.85);
+            animation: goldPulse 2s infinite alternate;
+        }
+        @keyframes goldPulse {
+            0% { box-shadow: 0 0 45px rgba(255, 215, 0, 0.6); }
+            100% { box-shadow: 0 0 85px rgba(255, 235, 100, 1); }
+        }
+
+        /* SKIN 3: Cyberpunk */
+        .pizza.skin-cyber {
+            border: 12px solid #00f3ff;
+            box-shadow: 0 0 50px #00f3ff, 0 0 80px #ff007f;
+        }
+
+        /* SKIN 4: Galax-pizza (Aliens, UFOs & Planeter) */
+        .pizza.skin-galaxy {
+            border: 12px solid #a29bfe;
+            box-shadow: 0 0 65px rgba(162, 155, 254, 0.9), 0 0 95px rgba(0, 206, 201, 0.6);
+            animation: galaxySpin 25s linear infinite;
+        }
+        @keyframes galaxySpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .floating-text {
+            position: absolute;
+            font-weight: bold;
+            font-size: 1.6rem;
+            color: #ffeaa7;
+            pointer-events: none;
+            animation: floatUp 0.8s ease-out forwards;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+            z-index: 100;
+        }
+
+        .floating-text.crit {
+            color: #00f2fe;
+            font-size: 2.1rem;
+            text-shadow: 0 0 12px #00f2fe;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-95px) scale(1.3); }
+        }
+
+        /* Flygande UFO (10 sekunders livslängd) */
+        .ufo-flyer {
+            position: fixed;
+            width: 110px;
+            height: 65px;
+            cursor: pointer;
+            filter: drop-shadow(0 0 18px #00f2fe) drop-shadow(0 0 30px #2ed573);
+            animation: flyUFO 10s linear forwards;
+            display: none;
+            z-index: 500;
+            user-select: none;
+            transition: transform 0.1s;
+        }
+
+        .ufo-flyer:hover {
+            transform: scale(1.12);
+        }
+
+        @keyframes flyUFO {
+            0% { top: 18%; left: -120px; transform: rotate(-8deg); }
+            25% { top: 45%; left: 25vw; transform: rotate(6deg); }
+            50% { top: 22%; left: 55vw; transform: rotate(-6deg); }
+            75% { top: 62%; left: 80vw; transform: rotate(8deg); }
+            100% { top: 30%; left: calc(100vw + 120px); transform: rotate(-5deg); }
+        }
+
+        /* Höger panel: Meny & Butik */
+        .sidebar {
+            width: 460px;
+            background: rgba(18, 18, 38, 0.88);
+            backdrop-filter: blur(12px);
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            max-height: 82vh;
+        }
+
+        .tabs {
+            display: flex;
+            background: rgba(10, 10, 24, 0.95);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 16px 8px;
+            background: none;
+            border: none;
+            color: #a4b0be;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.95rem;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-btn.active {
+            color: #fff;
+            background: rgba(255, 71, 87, 0.2);
+            border-bottom: 3px solid #ff4757;
+        }
+
+        .tab-content {
+            flex: 1;
+            padding: 18px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .shop-category-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #ffa502;
+            margin: 14px 0 8px 0;
+            font-weight: bold;
+            border-bottom: 1px solid rgba(255, 165, 2, 0.25);
+            padding-bottom: 4px;
+        }
+
+        .shop-category-title:first-child {
+            margin-top: 0;
+        }
+
+        /* Uppgraderingar & Knappar */
+        .item-card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .item-info h3 {
+            font-size: 1rem;
+            margin-bottom: 3px;
+        }
+
+        .item-info p {
+            font-size: 0.82rem;
+            color: #ced6e0;
+        }
+
+        button.buy-btn {
+            background: linear-gradient(135deg, #ff4757, #ff6b81);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            padding: 11px 20px;
+            min-width: 90px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.92rem;
+            transition: transform 0.1s, background 0.2s;
+            box-shadow: 0 4px 12px rgba(255, 71, 87, 0.35);
+            user-select: none;
+        }
+
+        button.buy-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #ff6b81, #ff4757);
+            transform: scale(1.04);
+        }
+
+        button.buy-btn:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        button.buy-btn:disabled {
+            background: #2f3542;
+            border-color: transparent;
+            color: #747d8c;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Lättläst Rebirth-knapp i klar cyan/blå */
+        button.rebirth-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #00d2d3, #01a3a4);
+            color: #050510;
+            border: 2px solid #ffffff;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 900;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(0, 210, 211, 0.5);
+            transition: 0.2s;
+        }
+
+        button.rebirth-btn:hover:not(:disabled) {
+            transform: scale(1.02);
+            box-shadow: 0 0 30px rgba(0, 210, 211, 0.85);
+        }
+
+        button.rebirth-btn:disabled {
+            background: #2f3542;
+            color: #a4b0be;
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* Topplista */
+        .leaderboard-list {
+            list-style: none;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 14px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            font-size: 0.95rem;
+        }
+
+        .leaderboard-item.player {
+            background: rgba(255, 165, 2, 0.25);
+            border: 1px solid #ffa502;
+            font-weight: bold;
+        }
+
+        /* Quests & Bonusar */
+        .quest-banner {
+            background: linear-gradient(135deg, #1e3799, #0c2461);
+            border: 1px solid #4a69bd;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(30, 55, 153, 0.4);
+        }
+
+        .quest-banner h4 {
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+            color: #82ccdd;
+        }
+
+        .quest-banner p {
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+        }
+
+        /* Skins & Koder */
+        .promo-box, .name-edit-area {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .promo-box input, .name-edit-area input {
+            flex: 1;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.25);
+            padding: 12px;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .promo-box button, .name-edit-area button {
+            background: #2ed573;
+            color: #0b0b1a;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .name-edit-area button {
+            background: #ffa502;
+        }
+
+        .skin-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .skin-card {
+            background: rgba(255,255,255,0.06);
+            border: 2px solid rgba(255,255,255,0.12);
+            border-radius: 12px;
+            padding: 14px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .skin-card.unlocked:hover {
+            border-color: #ffa502;
+            transform: translateY(-2px);
+        }
+
+        .skin-card.active-skin {
+            border-color: #2ed573;
+            background: rgba(46, 213, 115, 0.15);
+        }
+
+        .skin-card.locked {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .mini-pizza {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            overflow: hidden;
+        }
+        .mini-default { border: 3px solid #d35400; background: #ffa801; }
+        .mini-gold { border: 3px solid #ffd700; background: #f1c40f; box-shadow: 0 0 10px #ffd700; }
+        .mini-cyber { border: 3px solid #00f3ff; background: #1e1e3f; box-shadow: 0 0 10px #ff007f; }
+        .mini-galaxy { border: 3px solid #a29bfe; background: #2c2c54; box-shadow: 0 0 12px #a29bfe; }
+    </style>
+</head>
+<body>
+
+    <div class="space-bg" id="space-bg"></div>
+    
+    <!-- Flygande UFO -->
+    <div id="ufo" class="ufo-flyer" onclick="clickUFO()">
+        <svg viewBox="0 0 140 85" width="100%" height="100%">
+            <!-- Ljusstråle under UFO:t -->
+            <polygon points="45,55 95,55 115,85 25,85" fill="rgba(46, 213, 115, 0.28)"/>
+            <!-- Glaskupol -->
+            <path d="M42 38 A28 24 0 0 1 98 38" fill="rgba(0, 242, 254, 0.75)" stroke="#ffffff" stroke-width="2"/>
+            <!-- Liten alien som styr -->
+            <circle cx="70" cy="30" r="8" fill="#2ed573"/>
+            <circle cx="67" cy="28" r="2" fill="#050510"/>
+            <circle cx="73" cy="28" r="2" fill="#050510"/>
+            <!-- Tefatets kropp -->
+            <ellipse cx="70" cy="44" rx="64" ry="15" fill="#57606f" stroke="#00f2fe" stroke-width="2.5"/>
+            <ellipse cx="70" cy="42" rx="50" ry="9" fill="#a4b0be"/>
+            <!-- Blinkande lampor -->
+            <circle cx="25" cy="44" r="4" fill="#ff4757"/>
+            <circle cx="47" cy="48" r="4" fill="#ffa502"/>
+            <circle cx="70" cy="49" r="4" fill="#2ed573"/>
+            <circle cx="93" cy="48" r="4" fill="#ffa502"/>
+            <circle cx="115" cy="44" r="4" fill="#ff4757"/>
+        </svg>
+    </div>
+
+    <header>
+        <h1>Galax-Pizzan</h1>
+        <div class="stats-bar">
+            <div class="stat-item">Pizzor: <span id="pizza-count">0</span></div>
+            <div class="stat-item">Per klick: <span id="ppc-count">1</span></div>
+            <div class="stat-item">Per sek: <span id="pps-count">0</span></div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- Klick-yta -->
+        <div class="clicker-section">
+            <div class="frenzy-wrapper" id="frenzy-wrapper">
+                <div class="frenzy-label" id="frenzy-label">PIZZA FEVER: 0% (Klicka snabbt för 2x!)</div>
+                <div class="frenzy-bar-bg">
+                    <div class="frenzy-bar-fill" id="frenzy-fill"></div>
+                </div>
+            </div>
+
+            <div class="pizza-container" id="pizza-btn" onclick="clickPizza(event)">
+                <div class="pizza skin-default" id="pizza-visual"></div>
+            </div>
+
+            <div style="margin-top: 25px; color: #ced6e0; font-size: 1rem; background: rgba(0,0,0,0.5); padding: 8px 20px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1);">
+                Nuvarande rank: <span id="player-rank" style="color: #ffa502; font-weight: bold;">Nybörjarbagare</span>
+            </div>
+        </div>
+
+        <!-- Höger panel -->
+        <div class="sidebar">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('upgrades', this)">Affär</button>
+                <button class="tab-btn" onclick="switchTab('quests', this)">Bonus & Quests</button>
+                <button class="tab-btn" onclick="switchTab('skins', this)">Skins</button>
+                <button class="tab-btn" onclick="switchTab('leaderboard', this)">Topplista</button>
+            </div>
+
+            <!-- Affär -->
+            <div id="tab-upgrades" class="tab-content active">
+                <div class="shop-category-title">UFO-uppgraderingar (Flygande tefat)</div>
+                <div id="ufo-upgrades-list"></div>
+
+                <div class="shop-category-title">Klick-uppgraderingar (Tjäna per klick)</div>
+                <div id="click-upgrades-list"></div>
+
+                <div class="shop-category-title">Automatisk produktion (Pizzor per sek)</div>
+                <div id="upgrades-list"></div>
+
+                <div style="margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 15px;">
+                    <button class="rebirth-btn" id="rebirth-btn" onclick="doRebirth()" disabled>
+                        Galaktisk Återfödelse (Krävs 1,000,000)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quests & Bonus -->
+            <div id="tab-quests" class="tab-content">
+                <div class="quest-banner" style="background: linear-gradient(135deg, #006266, #1289A7); border-color: #12CBC4;">
+                    <h4>Rymdleverans (Gratis Bonus!)</h4>
+                    <p id="crate-desc">Hämta en låda med extra pizzor var 45:e sekund!</p>
+                    <button class="buy-btn" id="claim-crate-btn" onclick="claimSupplyCrate()" style="width: 100%; background: #2ed573; color: #050510;">Öppna Rymdlåda (+250 pizzor)</button>
+                </div>
+
+                <div class="quest-banner">
+                    <h4 id="quest-title">Klick-maraton</h4>
+                    <p id="quest-desc">Klicka på pizzan 50 gånger! (0 / 50)</p>
+                    <button class="buy-btn" id="claim-quest-btn" onclick="claimQuest()" style="display:none; width: 100%; background: #ffa502; color: #050510;">Hämta 500 pizzor!</button>
+                </div>
+            </div>
+
+            <!-- Skins -->
+            <div id="tab-skins" class="tab-content">
+                <div class="name-edit-area">
+                    <input type="text" id="player-name-input" placeholder="Ditt smeknamn..." maxlength="15">
+                    <button onclick="savePlayerName()">Spara</button>
+                </div>
+                <h4 style="margin-bottom: 8px; font-size: 0.95rem;">Hemlig Promo-kod</h4>
+                <div class="promo-box">
+                    <input type="text" id="promo-input" placeholder="T.ex. GALAX2026">
+                    <button onclick="redeemCode()">Lös in</button>
+                </div>
+                <h4 style="margin-bottom: 10px; font-size: 0.95rem;">Välj Pizzaskin</h4>
+                <div class="skin-grid" id="skin-grid"></div>
+            </div>
+
+            <!-- Topplista -->
+            <div id="tab-leaderboard" class="tab-content">
+                <ul class="leaderboard-list" id="leaderboard-list"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Skapa stjärnhimmel
+        function createStars() {
+            const bg = document.getElementById('space-bg');
+            for (let i = 0; i < 130; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 3 + 1;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDuration = (Math.random() * 3 + 1.5) + 's';
+                star.style.animationDelay = (Math.random() * 3) + 's';
+                bg.appendChild(star);
+            }
+        }
+        createStars();
+
+        // SVG-grafik för varje skin
+        const skinSVGs = {
+            default: `
+                <svg viewBox="0 0 200 200">
+                    <circle cx="100" cy="100" r="98" fill="#ffa801"/>
+                    <circle cx="100" cy="100" r="88" fill="#ffd32a"/>
+                    <circle cx="65" cy="60" r="14" fill="#c0392b"/>
+                    <circle cx="135" cy="65" r="15" fill="#c0392b"/>
+                    <circle cx="100" cy="105" r="14" fill="#c0392b"/>
+                    <circle cx="60" cy="135" r="15" fill="#c0392b"/>
+                    <circle cx="135" cy="135" r="14" fill="#c0392b"/>
+                    <ellipse cx="100" cy="50" rx="8" ry="4" fill="#27ae60" transform="rotate(20 100 50)"/>
+                    <ellipse cx="50" cy="100" rx="8" ry="4" fill="#27ae60" transform="rotate(-30 50 100)"/>
+                    <ellipse cx="150" cy="100" rx="8" ry="4" fill="#27ae60" transform="rotate(45 150 100)"/>
+                    <ellipse cx="100" cy="152" rx="8" ry="4" fill="#27ae60"/>
+                </svg>
+            `,
+            gold: `
+                <svg viewBox="0 0 200 200">
+                    <defs>
+                        <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#fff200"/>
+                            <stop offset="50%" stop-color="#f1c40f"/>
+                            <stop offset="100%" stop-color="#d4ac0d"/>
+                        </linearGradient>
+                    </defs>
+                    <circle cx="100" cy="100" r="98" fill="url(#goldGrad)"/>
+                    <circle cx="100" cy="100" r="82" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="8 6"/>
+                    <polygon points="100,45 112,75 145,75 118,95 128,125 100,106 72,125 82,95 55,75 88,75" fill="#ffffff" opacity="0.9"/>
+                    <circle cx="55" cy="55" r="6" fill="#fff"/>
+                    <circle cx="145" cy="145" r="6" fill="#fff"/>
+                    <circle cx="145" cy="55" r="5" fill="#fff"/>
+                    <circle cx="55" cy="145" r="5" fill="#fff"/>
+                </svg>
+            `,
+            cyber: `
+                <svg viewBox="0 0 200 200">
+                    <circle cx="100" cy="100" r="98" fill="#130f40"/>
+                    <circle cx="100" cy="100" r="85" fill="none" stroke="#ff007f" stroke-width="4"/>
+                    <path d="M30 100 H70 L85 75 H115 L130 100 H170" fill="none" stroke="#00f3ff" stroke-width="4"/>
+                    <path d="M100 30 V70 M100 130 V170" fill="none" stroke="#00f3ff" stroke-width="4"/>
+                    <rect x="65" y="85" width="70" height="30" rx="8" fill="#00f3ff" opacity="0.85"/>
+                    <rect x="75" y="94" width="50" height="12" rx="4" fill="#130f40"/>
+                    <circle cx="55" cy="60" r="6" fill="#ff007f"/>
+                    <circle cx="145" cy="60" r="6" fill="#ff007f"/>
+                    <circle cx="55" cy="140" r="6" fill="#ff007f"/>
+                    <circle cx="145" cy="140" r="6" fill="#ff007f"/>
+                </svg>
+            `,
+            galaxy: `
+                <svg viewBox="0 0 200 200">
+                    <defs>
+                        <radialGradient id="nebula" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#6c5ce7"/>
+                            <stop offset="60%" stop-color="#2c2c54"/>
+                            <stop offset="100%" stop-color="#130f40"/>
+                        </radialGradient>
+                    </defs>
+                    <circle cx="100" cy="100" r="98" fill="url(#nebula)"/>
+                    <circle cx="45" cy="50" r="2" fill="#fff"/>
+                    <circle cx="155" cy="55" r="2.5" fill="#ffeaa7"/>
+                    <circle cx="100" cy="30" r="2" fill="#fff"/>
+                    <circle cx="40" cy="135" r="2" fill="#81ecec"/>
+                    <circle cx="150" cy="145" r="2" fill="#fff"/>
+                    <circle cx="62" cy="65" r="16" fill="#ff7675"/>
+                    <ellipse cx="62" cy="65" rx="28" ry="7" fill="none" stroke="#ffeaa7" stroke-width="3" transform="rotate(-25 62 65)"/>
+                    <ellipse cx="142" cy="68" rx="22" ry="7" fill="#00cec9"/>
+                    <path d="M130 66 A12 12 0 0 1 154 66" fill="#81ecec"/>
+                    <circle cx="132" cy="69" r="2" fill="#ffeaa7"/>
+                    <circle cx="142" cy="70" r="2" fill="#ffeaa7"/>
+                    <circle cx="152" cy="69" r="2" fill="#ffeaa7"/>
+                    <path d="M82 115 C82 95, 118 95, 118 115 C118 132, 106 144, 100 144 C94 144, 82 132, 82 115 Z" fill="#2ed573"/>
+                    <ellipse cx="92" cy="116" rx="5" ry="8" fill="#050510" transform="rotate(-20 92 116)"/>
+                    <ellipse cx="108" cy="116" rx="5" ry="8" fill="#050510" transform="rotate(20 108 116)"/>
+                    <circle cx="91" cy="113" r="1.5" fill="#fff"/>
+                    <circle cx="107" cy="113" r="1.5" fill="#fff"/>
+                    <circle cx="142" cy="135" r="12" fill="#74b9ff"/>
+                    <circle cx="138" cy="132" r="3" fill="#0984e3"/>
+                </svg>
+            `
+        };
+
+        let game = {
+            pizzas: 0,
+            totalPizzas: 0,
+            pps: 0,
+            clickPower: 1,
+            rebirths: 0,
+            rebirthMultiplier: 1,
+            playerName: "Bagare" + Math.floor(Math.random() * 900 + 100),
+            activeSkin: 'default',
+            skins: {
+                default: { name: 'Klassisk Pepperoni', unlocked: true, reqText: 'Startskin' },
+                gold: { name: 'Guld-pizza', unlocked: false, reqText: 'Nå 10 000 pizzor' },
+                cyber: { name: 'Cyberpunk', unlocked: false, reqText: 'Kod: GALAX2026' },
+                galaxy: { name: 'Galax (Aliens & UFO)', unlocked: false, reqText: 'Gör 1 Återfödelse' }
+            },
+            ufoUpgrades: [
+                { id: 'ufo_loot', name: 'UFO-Skattkista', desc: '+50% fler pizzor när du fångar UFO:t', cost: 200, count: 0, max: 20 },
+                { id: 'ufo_radar', name: 'Rymd-Radar', desc: 'UFO:t flyger förbi 2 sek snabbare (min 10s)', cost: 500, count: 0, max: 9 }
+            ],
+            clickUpgrades: [
+                { id: 'glove', name: 'Bagarvante', desc: '+1 pizza per klick', cost: 25, power: 1, count: 0 },
+                { id: 'cutter', name: 'Laser-pizzaskärare', desc: '+5 pizzor per klick', cost: 250, power: 5, count: 0 },
+                { id: 'plasma', name: 'Plasma-degkavel', desc: '+25 pizzor per klick', cost: 2500, power: 25, count: 0 },
+                { id: 'quantum', name: 'Kvantum-klickare', desc: '+150 pizzor per klick', cost: 25000, power: 150, count: 0 },
+                { id: 'gauntlet', name: 'Kosmisk Pizzahandske', desc: '+1 000 pizzor per klick', cost: 350000, power: 1000, count: 0 },
+                { id: 'infinity', name: 'Oändlighets-slev', desc: '+8 500 pizzor per klick', cost: 4500000, power: 8500, count: 0 }
+            ],
+            upgrades: [
+                { id: 'cheese', name: 'Extra Ost', desc: '+1 pizza/sek', cost: 15, pps: 1, count: 0 },
+                { id: 'baker', name: 'Pizzabagare', desc: '+5 pizza/sek', cost: 100, pps: 5, count: 0 },
+                { id: 'oven', name: 'Vedugn', desc: '+25 pizza/sek', cost: 1100, pps: 25, count: 0 },
+                { id: 'drone', name: 'Pizzadrönare', desc: '+120 pizza/sek', cost: 12000, pps: 120, count: 0 },
+                { id: 'factory', name: 'Pizzafabrik', desc: '+600 pizza/sek', cost: 130000, pps: 600, count: 0 },
+                { id: 'station', name: 'Rymdstation', desc: '+2 500 pizza/sek', cost: 750000, pps: 2500, count: 0 },
+                { id: 'blackhole', name: 'Svart Hål-Ugn', desc: '+12 000 pizza/sek', cost: 4000000, pps: 12000, count: 0 },
+                { id: 'universe', name: 'Pizzagalaxen', desc: '+65 000 pizza/sek', cost: 25000000, pps: 65000, count: 0 },
+                { id: 'antimatter', name: 'Antimateria-Pizzeria', desc: '+350 000 pizza/sek', cost: 150000000, pps: 350000, count: 0 },
+                { id: 'timewarp', name: 'Tidsrese-Bageri', desc: '+1 800 000 pizza/sek', cost: 900000000, pps: 1800000, count: 0 },
+                { id: 'multiverse', name: 'Multiversum-Kedja', desc: '+10 000 000 pizza/sek', cost: 5000000000, pps: 10000000, count: 0 }
+            ]
+        };
+
+        let frenzy = 0;
+        let frenzyActive = false;
+        let crateReady = true;
+        let crateCooldown = 0;
+
+        let currentQuest = {
+            title: "Klick-maraton",
+            target: 50,
+            progress: 0,
+            reward: 500,
+            claimed: false
+        };
+
+        const ranks = [
+            { name: "Nybörjarbagare", req: 0 },
+            { name: "Kvarterets Mästare", req: 1000 },
+            { name: "Galaktisk Kock", req: 50000 },
+            { name: "Universums Ostgud", req: 1000000 },
+            { name: "Rymdens Pizzakejsare", req: 50000000 },
+            { name: "Multiversums Pizzagud", req: 1000000000 }
+        ];
+
+        let botLeaderboard = [
+            { name: "SpaceChef99", pizzas: 1250000 },
+            { name: "PizzaKing", pizzas: 850000 },
+            { name: "CheesyGurl", pizzas: 420000 },
+            { name: "PepperoniPro", pizzas: 150000 },
+            { name: "DoughMaster", pizzas: 45000 }
+        ];
+
+        function clickPizza(event) {
+            let isCrit = Math.random() < 0.10;
+            let frenzyMult = frenzyActive ? 2 : 1;
+            let gain = Math.floor(game.clickPower * game.rebirthMultiplier * frenzyMult * (isCrit ? 5 : 1));
+            
+            game.pizzas += gain;
+            game.totalPizzas += gain;
+
+            if (!frenzyActive) {
+                frenzy = Math.min(100, frenzy + 4);
+                if (frenzy >= 100) {
+                    activateFrenzy();
+                }
+            }
+            
+            if (!currentQuest.claimed && currentQuest.progress < currentQuest.target) {
+                currentQuest.progress++;
+                updateQuestUI();
+            }
+
+            checkUnlocks();
+            showFloatingText(event.clientX, event.clientY, (isCrit ? "CRIT! +" : "+") + gain.toLocaleString(), isCrit);
+            updateNumbersOnly();
+        }
+
+        function activateFrenzy() {
+            frenzyActive = true;
+            document.getElementById('frenzy-wrapper').classList.add('frenzy-active');
+            calculateStats();
+            setTimeout(() => {
+                frenzyActive = false;
+                frenzy = 0;
+                document.getElementById('frenzy-wrapper').classList.remove('frenzy-active');
+                calculateStats();
+            }, 15000);
+        }
+
+        function showFloatingText(x, y, text, isCrit) {
+            const el = document.createElement('div');
+            el.className = 'floating-text' + (isCrit ? ' crit' : '');
+            el.innerText = text;
+            el.style.left = (x - 30) + 'px';
+            el.style.top = (y - 30) + 'px';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 800);
+        }
+
+        function buyUfoUpgrade(id) {
+            const up = game.ufoUpgrades.find(u => u.id === id);
+            if (game.pizzas >= up.cost && up.count < up.max) {
+                game.pizzas -= up.cost;
+                up.count++;
+                up.cost = Math.floor(up.cost * 1.75);
+                if (id === 'ufo_radar') {
+                    restartUfoSpawner();
+                }
+                renderShop();
+            }
+        }
+
+        function buyClickUpgrade(id) {
+            const up = game.clickUpgrades.find(u => u.id === id);
+            if (game.pizzas >= up.cost) {
+                game.pizzas -= up.cost;
+                up.count++;
+                up.cost = Math.floor(up.cost * 1.4);
+                calculateStats();
+                renderShop();
+            }
+        }
+
+        function buyUpgrade(id) {
+            const up = game.upgrades.find(u => u.id === id);
+            if (game.pizzas >= up.cost) {
+                game.pizzas -= up.cost;
+                up.count++;
+                up.cost = Math.floor(up.cost * 1.15);
+                calculateStats();
+                renderShop();
+            }
+        }
+
+        function calculateStats() {
+            let totalPPS = 0;
+            game.upgrades.forEach(u => {
+                totalPPS += u.pps * u.count;
+            });
+            let frenzyMult = frenzyActive ? 2 : 1;
+            game.pps = Math.floor(totalPPS * game.rebirthMultiplier * frenzyMult);
+
+            let totalClick = 1;
+            game.clickUpgrades.forEach(u => {
+                totalClick += u.power * u.count;
+            });
+            game.clickPower = totalClick;
+            updateNumbersOnly();
+        }
+
+        function switchTab(tabId, btnElement) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            btnElement.classList.add('active');
+            document.getElementById('tab-' + tabId).classList.add('active');
+
+            if (tabId === 'skins') renderSkins();
+            if (tabId === 'leaderboard') renderLeaderboard();
+        }
+
+        function checkUnlocks() {
+            if (!game.skins.gold.unlocked && game.totalPizzas >= 10000) {
+                game.skins.gold.unlocked = true;
+                renderSkins();
+            }
+        }
+
+        function renderShop() {
+            let ufoHtml = '';
+            game.ufoUpgrades.forEach(u => {
+                let isMaxed = u.count >= u.max;
+                ufoHtml += `
+                    <div class="item-card">
+                        <div class="item-info">
+                            <h3>${u.name} (${u.count}/${u.max})</h3>
+                            <p>${u.desc} • ${isMaxed ? 'MAX NIVÅ' : 'Pris: ' + u.cost.toLocaleString()}</p>
+                        </div>
+                        <button class="buy-btn" id="ubtn-${u.id}" onclick="buyUfoUpgrade('${u.id}')">${isMaxed ? 'MAX' : 'Köp'}</button>
+                    </div>
+                `;
+            });
+            document.getElementById('ufo-upgrades-list').innerHTML = ufoHtml;
+
+            let clickHtml = '';
+            game.clickUpgrades.forEach(u => {
+                clickHtml += `
+                    <div class="item-card">
+                        <div class="item-info">
+                            <h3>${u.name} (${u.count})</h3>
+                            <p>${u.desc} • Pris: ${u.cost.toLocaleString()}</p>
+                        </div>
+                        <button class="buy-btn" id="cbtn-${u.id}" onclick="buyClickUpgrade('${u.id}')">Köp</button>
+                    </div>
+                `;
+            });
+            document.getElementById('click-upgrades-list').innerHTML = clickHtml;
+
+            let upHtml = '';
+            game.upgrades.forEach(u => {
+                upHtml += `
+                    <div class="item-card">
+                        <div class="item-info">
+                            <h3>${u.name} (${u.count})</h3>
+                            <p>${u.desc} • Pris: ${u.cost.toLocaleString()}</p>
+                        </div>
+                        <button class="buy-btn" id="btn-${u.id}" onclick="buyUpgrade('${u.id}')">Köp</button>
+                    </div>
+                `;
+            });
+            document.getElementById('upgrades-list').innerHTML = upHtml;
+            updateNumbersOnly();
+        }
+
+        function updateNumbersOnly() {
+            let frenzyMult = frenzyActive ? 2 : 1;
+            document.getElementById('pizza-count').innerText = Math.floor(game.pizzas).toLocaleString();
+            document.getElementById('ppc-count').innerText = Math.floor(game.clickPower * game.rebirthMultiplier * frenzyMult).toLocaleString();
+            document.getElementById('pps-count').innerText = game.pps.toLocaleString();
+
+            document.getElementById('frenzy-fill').style.width = frenzy + '%';
+            document.getElementById('frenzy-label').innerText = frenzyActive 
+                ? '🔥 2X PIZZA FEVER AKTIV! 🔥' 
+                : `PIZZA FEVER: ${Math.floor(frenzy)}% (Klicka snabbt för 2x!)`;
+
+            game.ufoUpgrades.forEach(u => {
+                const btn = document.getElementById('ubtn-' + u.id);
+                if (btn) btn.disabled = game.pizzas < u.cost || u.count >= u.max;
+            });
+
+            game.clickUpgrades.forEach(u => {
+                const btn = document.getElementById('cbtn-' + u.id);
+                if (btn) btn.disabled = game.pizzas < u.cost;
+            });
+
+            game.upgrades.forEach(u => {
+                const btn = document.getElementById('btn-' + u.id);
+                if (btn) btn.disabled = game.pizzas < u.cost;
+            });
+
+            let rebirthBtn = document.getElementById('rebirth-btn');
+            if (game.totalPizzas >= 1000000) {
+                rebirthBtn.disabled = false;
+                rebirthBtn.innerText = `Gör Återfödelse (+${(game.rebirths + 1) * 50}% Multiplikator)`;
+            } else {
+                rebirthBtn.disabled = true;
+            }
+
+            let currentRank = ranks[0].name;
+            for (let r of ranks) {
+                if (game.totalPizzas >= r.req) currentRank = r.name;
+            }
+            document.getElementById('player-rank').innerText = currentRank;
+
+            const crateBtn = document.getElementById('claim-crate-btn');
+            let crateReward = Math.max(250, Math.floor(game.pps * 20));
+            if (crateReady) {
+                crateBtn.disabled = false;
+                crateBtn.innerText = `Öppna Rymdlåda (+${crateReward.toLocaleString()} pizzor)`;
+            } else {
+                crateBtn.disabled = true;
+                crateBtn.innerText = `Ny rymdlåda om ${crateCooldown}s...`;
+            }
+        }
+
+        function claimSupplyCrate() {
+            if (crateReady) {
+                let reward = Math.max(250, Math.floor(game.pps * 20));
+                game.pizzas += reward;
+                game.totalPizzas += reward;
+                crateReady = false;
+                crateCooldown = 45;
+                updateNumbersOnly();
+            }
+        }
+
+        function updateQuestUI() {
+            const desc = document.getElementById('quest-desc');
+            const claimBtn = document.getElementById('claim-quest-btn');
+            
+            if (currentQuest.claimed) {
+                document.getElementById('quest-title').innerText = "Uppdrag avklarat!";
+                desc.innerText = "Du har klarat dagens utmaning!";
+                claimBtn.style.display = 'none';
+            } else {
+                desc.innerText = `Klicka på pizzan ${currentQuest.target} gånger! (${currentQuest.progress} / ${currentQuest.target})`;
+                if (currentQuest.progress >= currentQuest.target) {
+                    claimBtn.style.display = 'block';
+                    claimBtn.innerText = `Hämta ${currentQuest.reward.toLocaleString()} pizzor!`;
+                }
+            }
+        }
+
+        function claimQuest() {
+            if (!currentQuest.claimed && currentQuest.progress >= currentQuest.target) {
+                game.pizzas += currentQuest.reward;
+                game.totalPizzas += currentQuest.reward;
+                currentQuest.claimed = true;
+                updateQuestUI();
+                updateNumbersOnly();
+            }
+        }
+
+        function renderSkins() {
+            let skinHtml = '';
+            for (let key in game.skins) {
+                let skin = game.skins[key];
+                let isUnlocked = skin.unlocked;
+                let isActive = game.activeSkin === key;
+                skinHtml += `
+                    <div class="skin-card ${isUnlocked ? 'unlocked' : 'locked'} ${isActive ? 'active-skin' : ''}" onclick="selectSkin('${key}')">
+                        <div class="mini-pizza mini-${key}">${skinSVGs[key]}</div>
+                        <div style="font-size: 0.9rem; font-weight: bold;">${skin.name}</div>
+                        <div style="font-size: 0.75rem; color: #a4b0be;">${isUnlocked ? (isActive ? 'Vald' : 'Klicka för att välja') : skin.reqText}</div>
+                    </div>
+                `;
+            }
+            document.getElementById('skin-grid').innerHTML = skinHtml;
+        }
+
+        function renderLeaderboard() {
+            let allPlayers = [...botLeaderboard, { name: game.playerName, pizzas: Math.floor(game.totalPizzas), isPlayer: true }];
+            allPlayers.sort((a, b) => b.pizzas - a.pizzas);
+
+            let lbHtml = '';
+            allPlayers.slice(0, 10).forEach((p, index) => {
+                lbHtml += `
+                    <li class="leaderboard-item ${p.isPlayer ? 'player' : ''}">
+                        <span>#${index + 1} ${p.name}</span>
+                        <span>${p.pizzas.toLocaleString()} pizzor</span>
+                    </li>
+                `;
+            });
+            document.getElementById('leaderboard-list').innerHTML = lbHtml;
+        }
+
+        function doRebirth() {
+            if (game.totalPizzas >= 1000000) {
+                game.rebirths++;
+                game.rebirthMultiplier += 0.5;
+                game.pizzas = 0;
+                game.totalPizzas = 0;
+                game.upgrades.forEach(u => { u.count = 0; u.cost = Math.floor(u.cost / 5); });
+                game.clickUpgrades.forEach(u => { u.count = 0; u.cost = Math.floor(u.cost / 4); });
+                game.skins.galaxy.unlocked = true;
+                calculateStats();
+                renderShop();
+                renderSkins();
+                alert('Grattis till din Galaktiska Återfödelse! Du fick permanent multiplikator och låste upp Galax-skinet med Aliens, UFOs och Planeter!');
+            }
+        }
+
+        function selectSkin(key) {
+            if (game.skins[key].unlocked) {
+                game.activeSkin = key;
+                const pizzaEl = document.getElementById('pizza-visual');
+                pizzaEl.className = 'pizza skin-' + key;
+                pizzaEl.innerHTML = skinSVGs[key];
+                renderSkins();
+            }
+        }
+
+        function redeemCode() {
+            let code = document.getElementById('promo-input').value.trim().toUpperCase();
+            if (code === 'GALAX2026') {
+                if (!game.skins.cyber.unlocked) {
+                    game.skins.cyber.unlocked = true;
+                    alert('Kod aktiverad! Du låste upp Cyberpunk-skinet!');
+                    renderSkins();
+                } else {
+                    alert('Du har redan använt den här koden!');
+                }
+            } else {
+                alert('Ogiltig kod! Prova GALAX2026');
+            }
+            document.getElementById('promo-input').value = '';
+        }
+
+        function savePlayerName() {
+            let val = document.getElementById('player-name-input').value.trim();
+            if (val.length > 0) {
+                game.playerName = val;
+                renderLeaderboard();
+                alert('Smeknamn sparat!');
+            }
+        }
+
+        // Spel-loop (varje 100ms)
+        setInterval(() => {
+            if (game.pps > 0) {
+                let add = (game.pps / 10);
+                game.pizzas += add;
+                game.totalPizzas += add;
+                checkUnlocks();
+            }
+            if (!frenzyActive && frenzy > 0) {
+                frenzy = Math.max(0, frenzy - 0.8);
+            }
+            updateNumbersOnly();
+        }, 100);
+
+        // Sekund-timer för Rymdlådan
+        setInterval(() => {
+            if (!crateReady && crateCooldown > 0) {
+                crateCooldown--;
+                if (crateCooldown <= 0) {
+                    crateReady = true;
+                }
+            }
+        }, 1000);
+
+        // Flygande UFO Spawner (varar exakt 10 sekunder innan det försvinner!)
+        let ufoTimeout;
+        let ufoInterval;
+
+        function spawnUFO() {
+            let ufo = document.getElementById('ufo');
+            ufo.style.display = 'none';
+            void ufo.offsetWidth; // Startar om flyg-animationen
+            ufo.style.display = 'block';
+
+            clearTimeout(ufoTimeout);
+            ufoTimeout = setTimeout(() => {
+                ufo.style.display = 'none';
+            }, 10000); // Försvinner efter exakt 10 sekunder
+        }
+
+        function restartUfoSpawner() {
+            clearInterval(ufoInterval);
+            let radarLevel = game.ufoUpgrades.find(u => u.id === 'ufo_radar').count;
+            let intervalMs = Math.max(10000, 28000 - (radarLevel * 2000));
+            ufoInterval = setInterval(spawnUFO, intervalMs);
+        }
+
+        // Starta första UFO:t efter 10 sek
+        setTimeout(spawnUFO, 10000);
+        restartUfoSpawner();
+
+        function clickUFO() {
+            let lootLevel = game.ufoUpgrades.find(u => u.id === 'ufo_loot').count;
+            let lootMult = 1 + (lootLevel * 0.5);
+            let baseBonus = Math.max(300, game.pps * 35, game.clickPower * 50);
+            let bonus = Math.floor(baseBonus * lootMult * game.rebirthMultiplier);
+
+            game.pizzas += bonus;
+            game.totalPizzas += bonus;
+            document.getElementById('ufo').style.display = 'none';
+            clearTimeout(ufoTimeout);
+            alert('Du fångade UFO:t i tid och fick ' + bonus.toLocaleString() + ' pizzor!');
+            updateNumbersOnly();
+        }
+
+        // Initiera grafik och shop
+        selectSkin('default');
+        renderShop();
+        renderSkins();
+        renderLeaderboard();
+    </script>
+</body>
+</html>
